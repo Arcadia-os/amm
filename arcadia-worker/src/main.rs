@@ -1,6 +1,9 @@
 use tonic::{transport::Server, Request, Response, Status};
 use tracing::{info, warn, Level};
 
+
+pub mod kvm_sandbox;
+pub mod zk_prover;
 // This imports the Rust structs that `build.rs` generated from our .proto file
 pub mod arcadia {
     tonic::include_proto!("arcadia");

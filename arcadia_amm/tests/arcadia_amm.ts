@@ -33,29 +33,36 @@ describe("arcadia_amm", () => {
   const jobId = new anchor.BN(10492); // Random Job ID
 
   before(async () => {
-    // Airdrop SOL to the actors so they can pay transaction fees
-    const airdrop1 = await provider.connection.requestAirdrop(operator.publicKey, 10 * anchor.web3.LAMPORTS_PER_SOL);
-    const airdrop2 = await provider.connection.requestAirdrop(buyer.publicKey, 10 * anchor.web3.LAMPORTS_PER_SOL);
-    await provider.connection.confirmTransaction(airdrop1);
-    await provider.connection.confirmTransaction(airdrop2);
+    // Bypass Devnet Faucet: Transfer SOL directly from your main funded wallet
+    const fundTx = new anchor.web3.Transaction().add(
+      anchor.web3.SystemProgram.transfer({
+        fromPubkey: masterNode.publicKey,
+        toPubkey: operator.publicKey,
+        lamports: 0.1 * anchor.web3.LAMPORTS_PER_SOL,
+      }),
+      anchor.web3.SystemProgram.transfer({
+        fromPubkey: masterNode.publicKey,
+        toPubkey: buyer.publicKey,
+        lamports: 0.1 * anchor.web3.LAMPORTS_PER_SOL,
+      })
+    );
+    await provider.sendAndConfirm(fundTx);
 
     // Create a fake USDC Token Mint
-    usdcMint = await createMint(provider.connection, masterNode.payer, masterNode.publicKey, null, 6);
+    usdcMint = await createMint(provider.connection, (masterNode as any).payer, masterNode.publicKey, null, 6);
 
     // Create Token Accounts for Buyer and Worker
-    buyerTokenAccount = await createAccount(provider.connection, buyer, usdcMint, buyer.publicKey);
-    workerTokenAccount = await createAccount(provider.connection, operator, usdcMint, operator.publicKey);
+    buyerTokenAccount = await createAccount(provider.connection, (masterNode as any).payer, usdcMint, buyer.publicKey);
+    workerTokenAccount = await createAccount(provider.connection, (masterNode as any).payer, usdcMint, operator.publicKey);
 
-    // Mint 1,000 fake USDC to the Buyer
-    await mintTo(provider.connection, masterNode.payer, usdcMint, buyerTokenAccount, masterNode.payer, 1_000_000_000);
+    // Mint fake USDC to the Buyer
+    await mintTo(provider.connection, (masterNode as any).payer, usdcMint, buyerTokenAccount, masterNode.publicKey, 1_000_000_000);
 
-    // Derive the PDA for the Escrow Vault
+    // Derive the PDAs
     [escrowVault] = anchor.web3.PublicKey.findProgramAddressSync(
       [Buffer.from("vault")],
       program.programId
     );
-
-    // Derive the PDA for the Node and Job Accounts
     [nodeAccountPda] = anchor.web3.PublicKey.findProgramAddressSync(
       [Buffer.from("node"), operator.publicKey.toBuffer()],
       program.programId

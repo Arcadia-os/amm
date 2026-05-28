@@ -1,11 +1,11 @@
-// src/main.rs
+
 mod solana_rpc;
+pub mod stacker_engine;
 
 use solana_rpc::ArcadiaChainClient;
 use tracing::{info, error, Level};
 use uuid::Uuid;
 
-// ... (keep your ComputePayload and TaskChunk structs from earlier) ...
 
 #[tokio::main]
 async fn main() {

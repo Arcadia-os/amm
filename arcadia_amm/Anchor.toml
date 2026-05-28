@@ -12,8 +12,8 @@ arcadia_amm = "DkNNepSuZg1QusKD5t3odJHsuoze3eFjBba14DNKoiba"
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "localnet"
+cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
-test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+test = "npx ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"

@@ -1,33 +1,33 @@
-
-mod solana_rpc;
+// 1. Declare your modules at the very top (Global Scope)
 pub mod stacker_engine;
+pub mod latency_engine;
 
-use solana_rpc::ArcadiaChainClient;
-use tracing::{info, error, Level};
-use uuid::Uuid;
+// 2. Bring them into scope
+use stacker_engine::ArcadiaStacker;
+use latency_engine::LatencyEngine;
 
+// 3. All execution logic MUST live inside a function
+fn main() {
+    println!("Booting Arcadia Orchestrator...");
 
-#[tokio::main]
-async fn main() {
-    tracing_subscriber::fmt().with_max_level(Level::INFO).init();
+    // Initialize your engines
+    let mut _stacker = ArcadiaStacker::new();
+    let mut network_monitor = LatencyEngine::new();
     
-    // 1. Initialize the Solana Client with your deployed AMM Program ID
-    let chain_client = ArcadiaChainClient::new("Arca111111111111111111111111111111111111111");
+    let bob_id = "node_bob_992";
 
-    // Simulate an incoming payload request
-    let incoming_job_pubkey = "YourJobAccountPubkeyFromBuyerTransaction123";
-    let required_cost = 50_000_000; // 50 USDC (assuming 6 decimals)
-
-    // 2. The Gatekeeper: Check the Blockchain BEFORE slicing
-    info!("Verifying payment for incoming workload...");
+    // --- LATENCY ENGINE TEST ---
     
-    if !chain_client.verify_job_escrow(incoming_job_pubkey, required_cost) {
-        error!("🚨 SECURITY HALT: Blockchain verification failed. Dropping payload.");
-        return; // Kill the process, don't do free work.
+    // 1. You send the chunk to Bob
+    network_monitor.mark_dispatch(bob_id);
+    
+    // [Simulating the time it takes for Bob to reply]
+    std::thread::sleep(std::time::Duration::from_millis(45));
+
+    // 2. Bob sends an ACK back
+    if let Ok(rtt) = network_monitor.mark_ack(bob_id) {
+        // 3. Get his official score for the Solana AMM
+        let final_network_score = network_monitor.get_network_score(bob_id);
+        println!("Bob's verified network score is: {}/13", final_network_score);
     }
-
-    // 3. If we get here, the money is locked. Safe to slice and compute.
-    info!("Payment verified. Initializing Master-Worker Payload Splitter...");
-    
-    // ... (Call your slice_payload() and dispatch_loop() logic here) ...
 }

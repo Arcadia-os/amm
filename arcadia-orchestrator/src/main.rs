@@ -1,7 +1,8 @@
 // 1. Declare your modules at the very top (Global Scope)
 pub mod stacker_engine;
 pub mod latency_engine;
-
+pub mod fault_tolerance;
+use fault_tolerance::{HeartbeatMonitor, JobChunk, ChunkState};
 // 2. Bring them into scope
 use stacker_engine::ArcadiaStacker;
 use latency_engine::LatencyEngine;
